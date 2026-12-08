@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        service: [booking-service, schedule-management-service]
+        service: [auth-service, booking-service, schedule-management-service]
     defaults:
       run:
         working-directory: ${{ matrix.service }}

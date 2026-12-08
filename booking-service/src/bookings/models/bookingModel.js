@@ -24,7 +24,7 @@ const Booking = sequelize.define("Booking", {
         type: DataTypes.INTEGER,
         allowNull: false,
         references: {
-            model: "schedule",
+            model: "Schedules",
             key: "scheduleId",
         },
     },

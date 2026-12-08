@@ -26,7 +26,7 @@ const Bus = sequelize.define('Bus', {
         defaultValue: '1',
     },
     type: {
-        type: DataTypes.STRING('luxury', 'normal'),
+        type: DataTypes.ENUM('luxury', 'normal'),
         allowNull: false,
     },
     seatCount: {

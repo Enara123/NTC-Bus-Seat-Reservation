@@ -1,4 +1,4 @@
-# NTC Bus Seat Reservation System: Case Study
+# NTC Bus Seat Reservation System
 
 A microservices backend for reserving seats on inter-provincial buses, modelled on the operations of Sri Lanka's National Transport Commission (NTC). It covers user accounts with role-based access, route and timetable management, and seat bookings that can't oversell a bus.
 

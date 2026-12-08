@@ -49,7 +49,52 @@ The repository is organized into four main components:
 
 ## Running the Project Locally
 
-Local installation and configuration instructions will be added after verifying the requirements and startup commands for each service.
+### Prerequisites
+
+- Node.js 18 or later (CI runs on Node 22)
+- A MySQL database. The services use Sequelize models but do not create tables on startup, so the schema needs to exist before the first run.
+- For bookings: an AWS account with an SQS queue. The booking service queues seat reservations through SQS.
+
+### 1. Configure each service
+
+Every service reads its settings from a `.env` file. Copy the template and fill in your values:
+
+```bash
+cp auth-service/.env.example auth-service/.env
+cp schedule-management-service/.env.example schedule-management-service/.env
+cp booking-service/.env.example booking-service/.env
+```
+
+All three services must share the same `JWT_SECRET`, because tokens issued by `auth-service` are verified by the other two.
+
+### 2. Install and start the services
+
+Run each service in its own terminal:
+
+```bash
+cd auth-service && npm install && npm run dev
+cd schedule-management-service && npm install && npm run dev
+cd booking-service && npm install && npm run dev
+```
+
+### 3. Start the web client
+
+```bash
+cd api-exhibit-client && npm install && npm run dev
+```
+
+The client is an API explorer that sends requests to the deployed endpoints and shows the responses for each user role (commuter, bus operator, NTC admin).
+
+## Tests
+
+The role-based access control middleware is covered by unit tests in the schedule and booking services. They check missing, invalid and expired tokens, trusted service-to-service calls, and permission checks per resource and HTTP method.
+
+```bash
+cd booking-service && npm test
+cd schedule-management-service && npm test
+```
+
+Tests run on every push and pull request through GitHub Actions.
 
 ## Project Context
 

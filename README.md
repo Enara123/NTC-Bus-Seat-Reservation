@@ -1,58 +1,51 @@
-# NTC Bus Seat Reservation System
+# NTC Bus Seat Reservation System: Case Study
 
-A full-stack bus seat reservation system developed as an academic project, based on the inter-provincial bus transport operations of Sri Lanka's National Transport Commission (NTC).
+A microservices backend for reserving seats on inter-provincial buses, modelled on the operations of Sri Lanka's National Transport Commission (NTC). It covers user accounts with role-based access, route and timetable management, and seat bookings that can't oversell a bus.
 
-The project explores how a microservices-based architecture can support bus route management, scheduling, user authentication, and seat reservations.
+> **Status:** this project is no longer hosted. It ran on DigitalOcean behind Nginx while it was live, and it's presented here as a case study. You can still run it locally with the steps below.
 
-## Project Overview
+## Architecture
 
-The system separates key business functions into independent backend services and provides a web-based client for interacting with them.
+![NTC Seat Booking APIs architecture](docs/architecture.png)
 
-Its main objective is to demonstrate the design and implementation of RESTful APIs for a transport reservation platform.
-
-## Key Features
-
-- **Authentication and authorization:** User authentication and role-based access control.
-- **Route and bus management:** Management of transport routes and associated bus information.
-- **Schedule management:** Creation and management of bus schedules.
-- **Seat reservations:** Booking functionality connected to scheduled services.
-- **Web interface:** A React-based client for interacting with the system.
-
-## System Architecture
-
-The repository is organized into four main components:
+Requests come in through the domain to an API gateway, which routes them to one of three services. Each service owns its own data:
 
 | Component | Responsibility |
 |---|---|
-| `auth-service` | Authentication and authorization |
-| `schedule-management-service` | Route, bus, and schedule operations |
-| `booking-service` | Seat reservation operations |
-| `api-exhibit-client` | Frontend web application |
+| `auth-service` | Sign-up, login, JWT access and refresh tokens, and role permissions |
+| `schedule-management-service` | Cities, routes, buses, recurring schedule templates and the trips generated from them |
+| `booking-service` | Seat reservations. Requests are queued on AWS SQS and written to the database by a worker that checks seat capacity |
+| `api-exhibit-client` | A React app for exploring the API as each role: NTC admin, bus operator and commuter |
 
-## Technology Stack
+## My Role
+
+I designed and built the whole system as part of my Web API Development coursework, including:
+
+- Splitting the domain into three services and designing their REST APIs
+- Authentication with JWT access and refresh tokens, and role-based permissions enforced by middleware in each service
+- Service-to-service calls, where the booking service uses a trusted service token to read schedules and buses
+- Schedule templates that generate concrete trips for a date range, including bus replacement
+- The SQS-based booking flow
+- The React client, and deployment to DigitalOcean with Nginx and PM2
+
+## Tech Stack
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React, TypeScript |
+| Frontend | React, TypeScript, Material UI, Vite |
 | Backend | Node.js, Express.js |
 | Database | MySQL, Sequelize |
-| Authentication | JWT, role-based access control |
-| Deployment | DigitalOcean, Nginx, PM2 |
+| Authentication | JWT, bcrypt, role-based access control |
+| Messaging | AWS SQS |
+| Testing | Node.js test runner, GitHub Actions |
+| Deployment (original) | DigitalOcean, Nginx (gateway and reverse proxy), PM2 |
 
-## Technical Highlights
-
-- Designed RESTful APIs around separate business responsibilities.
-- Implemented authentication and authorization for different user roles, with bcrypt-hashed passwords and short-lived JWT access tokens.
-- Developed scheduling functionality involving recurring schedules and conflict handling.
-- Integrated frontend and backend functionality.
-- Worked with cloud deployment and application configuration.
-
-## Running the Project Locally
+## Running Locally
 
 ### Prerequisites
 
 - Node.js 18 or later (CI runs on Node 22)
-- MySQL 8 (or MariaDB). All three services share one database.
+- MySQL 8 (or MariaDB). For local development all three services can share one database. In the original deployment each service had its own.
 - For bookings: an AWS account with an SQS queue. The booking service queues seat reservations through SQS.
 
 ### 1. Create the database
@@ -95,7 +88,7 @@ cd booking-service && npm install && npm run dev
 cd api-exhibit-client && npm install && npm run dev
 ```
 
-The client is an API explorer that sends requests to the deployed endpoints and shows the responses for each user role (commuter, bus operator, NTC admin).
+The client is an API explorer that shows the responses for each user role (commuter, bus operator, NTC admin). It still points at the original hosted URL, so it won't get responses until that URL is replaced with your local API address.
 
 ## Tests
 

@@ -2,6 +2,7 @@ import { User } from "../models/index.js";
 import { UserRole } from "../models/index.js";
 import { RoleAccessMapping, RoleAccess } from "../models/roleAccessMapping.js";
 import jwt from "jsonwebtoken";
+import { hashPassword, verifyPassword, toPublicUser } from "../utils/password.js";
 
 const secret_key = process.env.JWT_SECRET;
 
@@ -18,14 +19,13 @@ export const addUser = async (user, roleId) => {
       firstName,
       email,
       telephone,
-      password,
+      password: await hashPassword(password),
       username,
     });
 
     const userId = newUser.dataValues.userId;
-    console.log(userId);
     await UserRole.create({ userId, roleId });
-    return newUser;
+    return toPublicUser(newUser);
   } catch (error) {
     throw new Error(error.message);
   }
@@ -51,8 +51,10 @@ const getPermissions = async (roleIds) => {
 export const checkUserExists = async (username, password) => {
   try {
     const user = await User.findOne({ where: { username } });
-    if (!user) throw new Error("User not found");
-    if (user.password != password) throw new Error("Invalid credentials");
+    // Same message for an unknown user and a wrong password, so the
+    // response doesn't reveal which usernames exist.
+    const passwordMatches = user && (await verifyPassword(password, user.password));
+    if (!passwordMatches) throw new Error("Invalid username or password");
 
     const userId = user.userId;
     const roleIds = await getRoleIds(userId);

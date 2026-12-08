@@ -42,7 +42,7 @@ The repository is organized into four main components:
 ## Technical Highlights
 
 - Designed RESTful APIs around separate business responsibilities.
-- Implemented authentication and authorization for different user roles.
+- Implemented authentication and authorization for different user roles, with bcrypt-hashed passwords and short-lived JWT access tokens.
 - Developed scheduling functionality involving recurring schedules and conflict handling.
 - Integrated frontend and backend functionality.
 - Worked with cloud deployment and application configuration.
@@ -52,10 +52,22 @@ The repository is organized into four main components:
 ### Prerequisites
 
 - Node.js 18 or later (CI runs on Node 22)
-- A MySQL database. The services use Sequelize models but do not create tables on startup, so the schema needs to exist before the first run.
+- MySQL 8 (or MariaDB). All three services share one database.
 - For bookings: an AWS account with an SQS queue. The booking service queues seat reservations through SQS.
 
-### 1. Configure each service
+### 1. Create the database
+
+`db/schema.sql` creates every table, and `db/seed.sql` adds three starter roles (NTC admin, commuter, bus operator) and their permissions.
+
+```bash
+mysql -u root -p -e "CREATE DATABASE ntc_bus"
+mysql -u root -p ntc_bus < db/schema.sql
+mysql -u root -p ntc_bus < db/seed.sql
+```
+
+New users who sign up through `POST /auth/register` get the commuter role.
+
+### 2. Configure each service
 
 Every service reads its settings from a `.env` file. Copy the template and fill in your values:
 
@@ -67,7 +79,7 @@ cp booking-service/.env.example booking-service/.env
 
 All three services must share the same `JWT_SECRET`, because tokens issued by `auth-service` are verified by the other two.
 
-### 2. Install and start the services
+### 3. Install and start the services
 
 Run each service in its own terminal:
 
@@ -77,7 +89,7 @@ cd schedule-management-service && npm install && npm run dev
 cd booking-service && npm install && npm run dev
 ```
 
-### 3. Start the web client
+### 4. Start the web client
 
 ```bash
 cd api-exhibit-client && npm install && npm run dev
@@ -87,9 +99,10 @@ The client is an API explorer that sends requests to the deployed endpoints and 
 
 ## Tests
 
-The role-based access control middleware is covered by unit tests in the schedule and booking services. They check missing, invalid and expired tokens, trusted service-to-service calls, and permission checks per resource and HTTP method.
+Unit tests cover password hashing in the auth service and the role-based access control middleware in the schedule and booking services. The middleware tests check missing, invalid and expired tokens, trusted service-to-service calls, and permission checks per resource and HTTP method.
 
 ```bash
+cd auth-service && npm test
 cd booking-service && npm test
 cd schedule-management-service && npm test
 ```

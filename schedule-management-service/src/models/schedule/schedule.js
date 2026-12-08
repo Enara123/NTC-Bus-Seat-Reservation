@@ -21,7 +21,7 @@ const Schedule = sequelize.define(
             type: DataTypes.INTEGER,
             allowNull: false,
             references: {
-                model: "scheduleTemplate",
+                model: "schedule_template",
                 key: "templateId",
             },
         },
@@ -29,7 +29,7 @@ const Schedule = sequelize.define(
             type: DataTypes.INTEGER,
             allowNull: false,
             references: {
-                model: "bus",
+                model: "buses",
                 key: "busId",
             },
         },
@@ -49,7 +49,7 @@ const Schedule = sequelize.define(
             type: DataTypes.INTEGER,
             allowNull: true,
             references: {
-                model: "bus",
+                model: "buses",
                 key: "busId",
             },
         },

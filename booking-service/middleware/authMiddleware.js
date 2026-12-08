@@ -39,7 +39,7 @@ const authMiddleware = (req, res, next) => {
         .json({ message: "Invalid resource or access type" });
     }
 
-    const userPermissions = payload.permissions || {};
+    const userPermissions = Array.isArray(payload.permissions) ? payload.permissions : [];
 
     // Get all permissions for the resource
     const permissions = userPermissions.filter(p => p.resource === resource);
